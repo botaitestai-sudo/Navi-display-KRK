@@ -3,707 +3,288 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=600,height=600,initial-scale=1,user-scalable=no">
-<title>Kraków Nav</title>
+<title>XAUUSD HUD</title>
 <style>
-  :root{ --cyan:#45d9ff; --yellow:#ffd23f; --green:#5cff7a; --dim:#7a8a99; --red:#ff6b6b; }
+  :root{ --gold:#ffcf4a; --up:#4dff88; --down:#ff5c5c; --dim:#7d8896; --cyan:#45d9ff; }
   html,body{margin:0;padding:0;width:600px;height:600px;overflow:hidden;background:#000;color:#fff;
     font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;-webkit-font-smoothing:antialiased;}
-  .screen{position:absolute;left:0;top:0;width:600px;height:600px;display:none;}
-  .screen.active{display:block;}
+  .screen{position:absolute;inset:0;display:none;} .screen.active{display:block;}
 
-  /* ---------- HOME ---------- */
-  #home header{position:absolute;left:30px;right:30px;top:22px;display:flex;justify-content:space-between;align-items:baseline;}
-  #home h1{margin:0;font-size:34px;font-weight:800;letter-spacing:1px;color:var(--cyan);}
-  #gps{font-size:20px;color:var(--dim);}
-  #gps.ok{color:var(--green);}
-  #listWrap{position:absolute;left:24px;right:24px;top:82px;height:444px;overflow:hidden;}
-  #list{position:absolute;left:0;right:0;top:0;transition:transform .15s ease-out;}
-  .item{height:70px;box-sizing:border-box;margin-bottom:4px;padding:8px 18px;border:3px solid transparent;border-radius:16px;
-    display:flex;justify-content:space-between;align-items:center;}
-  .item .t{font-size:29px;font-weight:700;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:400px;}
-  .item .s{font-size:19px;color:var(--dim);}
-  .item .d{font-size:24px;font-weight:700;color:var(--cyan);white-space:nowrap;}
-  .item.focus{border-color:var(--cyan);}
-  .item.focus .s{color:#cfe;}
-  .hint{position:absolute;left:0;right:0;bottom:18px;text-align:center;font-size:19px;color:var(--dim);}
+  #top{position:absolute;left:30px;right:30px;top:24px;display:flex;justify-content:space-between;align-items:baseline;}
+  #sym{font-size:30px;font-weight:800;color:var(--gold);letter-spacing:1px;}
+  #age{font-size:20px;color:var(--dim);}
+  #age.stale{color:var(--down);}
+  #price{position:absolute;left:0;right:0;top:72px;text-align:center;font-size:112px;font-weight:800;letter-spacing:-2px;
+    font-variant-numeric:tabular-nums;transition:color .4s;}
+  #price.flashUp{color:var(--up);} #price.flashDown{color:var(--down);}
+  #chg{position:absolute;left:0;right:0;top:200px;text-align:center;font-size:36px;font-weight:700;font-variant-numeric:tabular-nums;}
+  #chg.up{color:var(--up);} #chg.down{color:var(--down);}
+  #chart{position:absolute;left:20px;top:260px;width:560px;height:220px;}
+  #range{position:absolute;left:30px;top:262px;font-size:19px;color:var(--dim);font-weight:700;}
+  #bottom{position:absolute;left:30px;right:30px;bottom:22px;display:flex;justify-content:space-between;font-size:25px;font-weight:700;
+    font-variant-numeric:tabular-nums;}
+  #bottom .lab{font-size:18px;color:var(--dim);margin-right:6px;font-weight:600;}
+  #alertBadge{position:absolute;right:30px;top:262px;font-size:20px;font-weight:700;color:var(--cyan);}
 
-  /* ---------- NAV ---------- */
-  #instr{position:absolute;left:24px;right:24px;top:16px;height:190px;display:flex;align-items:center;gap:20px;}
-  #turnIcon{width:150px;height:150px;flex:none;}
-  #instrText{flex:1;min-width:0;}
-  #stepDist{font-size:64px;font-weight:800;line-height:1;color:#fff;}
-  #stepDist small{font-size:30px;font-weight:700;color:var(--dim);margin-left:4px;}
-  #stepText{font-size:29px;font-weight:700;color:var(--yellow);margin-top:8px;line-height:1.15;
-    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
-  #map{position:absolute;left:0;top:212px;width:600px;height:318px;}
-  #bottom{position:absolute;left:24px;right:24px;bottom:14px;height:52px;display:flex;justify-content:space-between;align-items:center;
-    font-size:26px;font-weight:700;}
-  #bottom .lab{color:var(--dim);font-weight:600;font-size:19px;margin-right:6px;}
-  #status{position:absolute;left:0;right:0;top:220px;text-align:center;font-size:24px;color:var(--yellow);}
+  /* alert screen */
+  #alerts h2{position:absolute;left:0;right:0;top:40px;margin:0;text-align:center;font-size:30px;color:var(--dim);}
+  #aPrice{position:absolute;left:0;right:0;top:105px;text-align:center;font-size:96px;font-weight:800;color:var(--cyan);
+    font-variant-numeric:tabular-nums;}
+  #aNow{position:absolute;left:0;right:0;top:222px;text-align:center;font-size:23px;color:var(--dim);}
+  #aOpts{position:absolute;left:60px;right:60px;top:268px;}
+  .opt{padding:10px 20px;margin:5px 0;font-size:27px;font-weight:700;border:3px solid transparent;border-radius:14px;}
+  .opt.focus{border-color:var(--cyan);}
+  .hint{position:absolute;left:0;right:0;bottom:16px;text-align:center;font-size:18px;color:var(--dim);}
 
-  /* ---------- MENU ---------- */
-  #menu{background:rgba(0,0,0,.0);}
-  #menu .box{position:absolute;left:70px;right:70px;top:90px;padding:20px 0;border:3px solid var(--dim);border-radius:22px;background:#000;}
-  #menu h2{margin:0 0 10px;text-align:center;font-size:26px;color:var(--dim);font-weight:700;}
-  .mi{margin:6px 20px;padding:14px 20px;font-size:30px;font-weight:700;border:3px solid transparent;border-radius:14px;}
-  .mi.focus{border-color:var(--cyan);}
-
-  /* ---------- ARRIVED ---------- */
-  #arrived .c{position:absolute;left:0;right:0;top:150px;text-align:center;}
-  #arrived .big{font-size:60px;font-weight:800;color:var(--green);}
-  #arrived .name{font-size:36px;font-weight:700;margin-top:16px;}
+  /* alert hit */
+  #hit .c{position:absolute;left:0;right:0;top:170px;text-align:center;}
+  #hit .t{font-size:44px;font-weight:800;color:var(--cyan);}
+  #hit .p{font-size:100px;font-weight:800;margin-top:10px;color:var(--gold);font-variant-numeric:tabular-nums;}
 </style>
 </head>
 <body>
 
-<!-- HOME: pick a destination -->
-<section id="home" class="screen active">
-  <header><h1>KRAKÓW NAV</h1><span id="gps">GPS…</span></header>
-  <div id="listWrap"><div id="list"></div></div>
-  <div class="hint">swipe ↑ ↓ · pinch to start</div>
-</section>
-
-<!-- NAV: turn-by-turn -->
-<section id="nav" class="screen">
-  <div id="instr">
-    <svg id="turnIcon" viewBox="-60 -60 120 120"></svg>
-    <div id="instrText"><div id="stepDist">–</div><div id="stepText">Getting route…</div></div>
-  </div>
-  <canvas id="map" width="600" height="318"></canvas>
-  <div id="status"></div>
+<section id="main" class="screen active">
+  <div id="top"><span id="sym">XAU/USD</span><span id="age">loading…</span></div>
+  <div id="price">––––</div>
+  <div id="chg"></div>
+  <canvas id="chart" width="560" height="220"></canvas>
+  <div id="range">24H</div>
+  <div id="alertBadge"></div>
   <div id="bottom">
-    <span><span class="lab">LEFT</span><span id="remain">–</span></span>
-    <span><span class="lab">ETA</span><span id="eta">–</span></span>
+    <span><span class="lab">LOW</span><span id="lo">–</span></span>
+    <span><span class="lab">HIGH</span><span id="hi">–</span></span>
     <span id="clock">–</span>
   </div>
 </section>
 
-<!-- MENU -->
-<section id="menu" class="screen">
-  <div class="box"><h2>MENU</h2><div id="menuItems"></div></div>
+<section id="alerts" class="screen">
+  <h2>PRICE ALERTS</h2>
+  <div id="aPrice">–</div>
+  <div id="aNow"></div>
+  <div id="aOpts"></div>
+  <div class="hint">↑ ↓ change price · ← → pick option · pinch to choose</div>
 </section>
 
-<!-- ARRIVED -->
-<section id="arrived" class="screen">
-  <div class="c"><div class="big">◎ ARRIVED</div><div class="name" id="arrName"></div></div>
-  <div class="hint">pinch to choose a new place</div>
+<section id="hit" class="screen">
+  <div class="c"><div class="t" id="hitT">ALERT</div><div class="p" id="hitP"></div></div>
+  <div class="hint">pinch to close</div>
 </section>
 
 <script>
 "use strict";
-/* =====================================================================
-   Kraków Nav — walking navigation Web App for Meta Ray-Ban Display
-   600x600 additive display (black = transparent), input = arrow keys + Enter.
-   Routing: OSRM foot profile (routing.openstreetmap.de), fallback Valhalla,
-   final fallback: straight-line "compass" guidance.
-   Edit PLACES below to add your own destinations.
-   ===================================================================== */
+/* ==========================================================
+   XAUUSD HUD — gold price for Meta Ray-Ban Display
+   Data: xaus.com (free, no key). Optional fallback: Twelve Data
+   — add ?td=YOUR_KEY to the app URL in the Meta AI app.
+   Controls: ← → chart range · pinch = alerts menu
+   ========================================================== */
+const API = "https://xaus.com/api/v1";
+const SPOT_EVERY = 30000;          // spot price refresh (ms)
+const CHART_EVERY = 300000;        // 5-minute points refresh (ms)
+const RANGES = [{h:1,l:"1H"},{h:6,l:"6H"},{h:24,l:"24H"},{h:48,l:"48H"}];
+const TD_KEY = new URLSearchParams(location.search).get("td");
 
-const PLACES = [
-  {n:"Rynek Główny",         s:"Main Square",            lat:50.06170, lon:19.93727},
-  {n:"Kościół Mariacki",     s:"St. Mary's Basilica",    lat:50.06162, lon:19.93940},
-  {n:"Zamek Wawel",          s:"Wawel Castle",           lat:50.05410, lon:19.93560},
-  {n:"Smocza Jama",          s:"Dragon's Den",           lat:50.05300, lon:19.93330},
-  {n:"Brama Floriańska",     s:"Florian Gate",           lat:50.06480, lon:19.94160},
-  {n:"Barbakan",             s:"Barbican",               lat:50.06550, lon:19.94170},
-  {n:"Collegium Maius",      s:"Jagiellonian University",lat:50.06140, lon:19.93350},
-  {n:"Plac Nowy",            s:"Kazimierz",              lat:50.05150, lon:19.94460},
-  {n:"Stara Synagoga",       s:"Old Synagogue, Szeroka", lat:50.05140, lon:19.94890},
-  {n:"Kładka Bernatka",      s:"Footbridge",             lat:50.04870, lon:19.94770},
-  {n:"Plac Bohaterów Getta", s:"Podgórze",               lat:50.04660, lon:19.95450},
-  {n:"Fabryka Schindlera",   s:"Schindler's Factory",    lat:50.04750, lon:19.96170},
-  {n:"Kraków Główny",        s:"Main railway station",   lat:50.06770, lon:19.94720},
-  {n:"Hala Targowa",         s:"Market hall",            lat:50.05900, lon:19.95250},
-  {n:"Muzeum Narodowe",      s:"National Museum",        lat:50.06020, lon:19.92370},
-  {n:"Błonia",               s:"Meadow park",            lat:50.05960, lon:19.91400},
-  {n:"Kopiec Kościuszki",    s:"Kościuszko Mound",       lat:50.05490, lon:19.89320},
-  {n:"Zakrzówek",            s:"Lagoon park",            lat:50.03710, lon:19.91330},
-];
-
-const WALK_MPS = 1.3;            // walking speed for ETA (~4.7 km/h)
-const OFF_ROUTE_M = 35;          // distance from route that counts as off-route
-const ARRIVE_M = 18;             // arrival radius
-const ZOOMS = [90, 180, 400];    // metres visible ahead of you on the map
-const DEMO_ID = "__demo";
-
-/* ---------- small helpers ---------- */
 const $ = id => document.getElementById(id);
 const store = {
-  get(k, d){ try{ const v = localStorage.getItem("kn_"+k); return v==null ? d : JSON.parse(v); }catch(e){ return d; } },
-  set(k, v){ try{ localStorage.setItem("kn_"+k, JSON.stringify(v)); }catch(e){} }
+  get(k,d){ try{ const v = localStorage.getItem("xh_"+k); return v==null ? d : JSON.parse(v); }catch(e){ return d; } },
+  set(k,v){ try{ localStorage.setItem("xh_"+k, JSON.stringify(v)); }catch(e){} }
 };
-const R = 6371000, rad = d => d*Math.PI/180, deg = r => r*180/Math.PI;
-function haversine(a, b){
-  const dLat = rad(b.lat-a.lat), dLon = rad(b.lon-a.lon);
-  const h = Math.sin(dLat/2)**2 + Math.cos(rad(a.lat))*Math.cos(rad(b.lat))*Math.sin(dLon/2)**2;
-  return 2*R*Math.asin(Math.sqrt(h));
-}
-function bearing(a, b){
-  const y = Math.sin(rad(b.lon-a.lon))*Math.cos(rad(b.lat));
-  const x = Math.cos(rad(a.lat))*Math.sin(rad(b.lat)) - Math.sin(rad(a.lat))*Math.cos(rad(b.lat))*Math.cos(rad(b.lon-a.lon));
-  return (deg(Math.atan2(y, x)) + 360) % 360;
-}
-function fmtDist(m){
-  if (m == null || !isFinite(m)) return "–";
-  if (m < 1000) return (m < 100 ? Math.round(m/5)*5 : Math.round(m/10)*10) + " m";
-  return (m/1000).toFixed(m < 10000 ? 1 : 0) + " km";
-}
-function splitDist(m){ const s = fmtDist(m).split(" "); return {v:s[0], u:s[1]||""}; }
-function hhmm(d){ return d.toLocaleTimeString("pl-PL", {hour:"2-digit", minute:"2-digit"}); }
-function angDiff(a, b){ return ((a - b + 540) % 360) - 180; }
+const fmt = (v, d=2) => v==null || !isFinite(v) ? "–" : Number(v).toLocaleString("en-US",{minimumFractionDigits:d, maximumFractionDigits:d});
 
-/* ---------- state ---------- */
-let screen = "home";
-let pos = null;                 // {lat, lon, acc, t}
-let lastPos = null;
-let heading = null;             // degrees, 0 = north
-let compassAt = 0;              // last time a compass event arrived
-let gpsCourse = null;
-let headingUp = store.get("headingUp", true);
-let voiceOn = store.get("voice", true);
-let zoomIdx = 1;
-let listIdx = 0, menuIdx = 0;
-let items = [];
-let dest = null;
-let route = null;               // {origin, pts:[{lat,lon,x,y,cum}], steps:[...], total, direct}
-let progress = null;            // {along, cross, seg, proj:{x,y}, stepIdx}
-let offCount = 0, lastReroute = 0, routing = false;
-let spoken = {};
-let demoTimer = null, demo = false;
-let watchId = null;
+let price = null, prevPrice = null, priceAt = 0, source = "";
+let points = [];                    // [{t:ms, p}]
+let rangeIdx = store.get("range", 2);
+let alerts = store.get("alerts", []); // [{p, dir:"up"|"down"}]
+let screen = "main";
+let aDraft = null, aIdx = 0, aStep = 5;
 
-/* ---------- local metric projection around the route origin ---------- */
-function makeProj(lat0, lon0){
-  const kx = Math.cos(rad(lat0)) * 111320, ky = 110540;
-  return { xy: (lat, lon) => ({x:(lon-lon0)*kx, y:(lat-lat0)*ky}) };
+/* ---------------- data ---------------- */
+async function getJSON(url, ms=10000){
+  const ctl = new AbortController(); const tm = setTimeout(() => ctl.abort(), ms);
+  try { const r = await fetch(url, {signal:ctl.signal, cache:"no-store"}); if (!r.ok) throw new Error(r.status); return await r.json(); }
+  finally { clearTimeout(tm); }
 }
 
-/* =====================================================================
-   ROUTING
-   ===================================================================== */
-const OSRM_MOD = {"straight":0,"slight right":40,"right":90,"sharp right":135,"uturn":180,
-                  "sharp left":-135,"left":-90,"slight left":-40};
-const VAL_MOD = {8:0,9:40,10:90,11:135,12:180,13:180,14:-135,15:-90,16:-40,22:0,23:25,24:-25,
-                 2:90,3:-90,5:90,6:-90,7:0,25:0,17:0,18:40,19:-40,20:40,21:-40};
-
-function turnWord(mod){
-  if (mod == null) return "Continue";
-  const a = Math.abs(mod), side = mod > 0 ? "right" : "left";
-  if (a < 15) return "Go straight";
-  if (a < 60) return "Slight " + side;
-  if (a < 120) return "Turn " + side;
-  if (a < 170) return "Sharp " + side;
-  return "Turn around";
-}
-
-async function fetchJSON(url, ms){
-  const ctl = ("AbortController" in window) ? new AbortController() : null;
-  const tm = setTimeout(() => ctl && ctl.abort(), ms || 12000);
-  try{
-    const r = await fetch(url, ctl ? {signal:ctl.signal} : {});
-    if (!r.ok) throw new Error("HTTP " + r.status);
-    return await r.json();
-  } finally { clearTimeout(tm); }
-}
-
-async function routeOSRM(a, b){
-  const u = `https://routing.openstreetmap.de/routed-foot/route/v1/foot/${a.lon},${a.lat};${b.lon},${b.lat}` +
-            `?overview=full&geometries=geojson&steps=true`;
-  const j = await fetchJSON(u);
-  if (!j.routes || !j.routes.length) throw new Error("no route");
-  const r = j.routes[0];
-  const coords = r.geometry.coordinates.map(c => ({lat:c[1], lon:c[0]}));
-  const steps = [];
-  r.legs[0].steps.forEach(s => {
-    const m = s.maneuver, loc = {lat:m.location[1], lon:m.location[0]};
-    let kind = "turn", mod = OSRM_MOD[m.modifier];
-    if (m.type === "depart") kind = "depart";
-    else if (m.type === "arrive") kind = "arrive";
-    else if (m.type === "roundabout" || m.type === "rotary") kind = "round";
-    else if (m.type === "continue" || m.type === "new name") { if (mod == null) mod = 0; }
-    steps.push({kind, mod: mod == null ? 0 : mod, street: s.name || "", lat: loc.lat, lon: loc.lon});
-  });
-  return {coords, steps};
-}
-
-function decodePoly6(str){
-  let i = 0, lat = 0, lon = 0; const out = [];
-  while (i < str.length){
-    let b, shift = 0, res = 0;
-    do { b = str.charCodeAt(i++) - 63; res |= (b & 0x1f) << shift; shift += 5; } while (b >= 0x20);
-    lat += (res & 1) ? ~(res >> 1) : (res >> 1);
-    shift = 0; res = 0;
-    do { b = str.charCodeAt(i++) - 63; res |= (b & 0x1f) << shift; shift += 5; } while (b >= 0x20);
-    lon += (res & 1) ? ~(res >> 1) : (res >> 1);
-    out.push({lat: lat/1e6, lon: lon/1e6});
-  }
-  return out;
-}
-
-async function routeValhalla(a, b){
-  const q = {locations:[{lat:a.lat, lon:a.lon},{lat:b.lat, lon:b.lon}], costing:"pedestrian",
-             directions_options:{units:"kilometers", language:"en-US"}};
-  const j = await fetchJSON("https://valhalla1.openstreetmap.de/route?json=" + encodeURIComponent(JSON.stringify(q)));
-  const leg = j.trip.legs[0];
-  const coords = decodePoly6(leg.shape);
-  const steps = leg.maneuvers.map(m => {
-    const p = coords[Math.min(m.begin_shape_index, coords.length-1)];
-    let kind = "turn";
-    if (m.type === 1 || m.type === 2 || m.type === 3) kind = "depart";
-    else if (m.type === 4 || m.type === 5 || m.type === 6) kind = "arrive";
-    else if (m.type === 26 || m.type === 27) kind = "round";
-    return {kind, mod: VAL_MOD[m.type] ?? 0, street: (m.street_names && m.street_names[0]) || "", lat:p.lat, lon:p.lon};
-  });
-  return {coords, steps};
-}
-
-function buildRoute(raw, direct){
-  const o = raw.coords[0], P = makeProj(o.lat, o.lon);
-  let cum = 0;
-  const pts = raw.coords.map((c, i) => {
-    const p = {lat:c.lat, lon:c.lon, ...P.xy(c.lat, c.lon)};
-    if (i > 0){ const q = raw.coords[i-1]; cum += Math.hypot(p.x - P.xy(q.lat,q.lon).x, p.y - P.xy(q.lat,q.lon).y); }
-    p.cum = cum; return p;
-  });
-  // place each step at an along-route distance (search forward so loops don't confuse it)
-  let from = 0;
-  const steps = raw.steps.map(s => {
-    const sp = P.xy(s.lat, s.lon);
-    let best = from, bd = Infinity;
-    for (let i = from; i < pts.length; i++){
-      const d = Math.hypot(pts[i].x - sp.x, pts[i].y - sp.y);
-      if (d < bd){ bd = d; best = i; }
-      if (bd < 3 && d > 60) break;
-    }
-    from = best;
-    return {...s, ...sp, along: pts[best].cum};
-  });
-  if (!steps.length || steps[steps.length-1].kind !== "arrive"){
-    const l = pts[pts.length-1];
-    steps.push({kind:"arrive", mod:0, street:"", lat:l.lat, lon:l.lon, x:l.x, y:l.y, along:cum});
-  }
-  return {proj:P, pts, steps, total:cum, direct:!!direct};
-}
-
-async function getRoute(from, to){
-  try { return buildRoute(await routeOSRM(from, to)); }
-  catch(e1){
-    try { return buildRoute(await routeValhalla(from, to)); }
-    catch(e2){
-      // no network / services down: straight-line guidance
-      return buildRoute({coords:[from, to],
-        steps:[{kind:"depart", mod:0, street:"", lat:from.lat, lon:from.lon},
-               {kind:"arrive", mod:0, street:"", lat:to.lat, lon:to.lon}]}, true);
+async function loadSpot(){
+  let p = null;
+  try {
+    const j = await getJSON(API + "/spot?compact=1");
+    p = Number(j.spot_usd_oz ?? (j.xau && j.xau.price));
+    if (!isFinite(p)) throw new Error("bad");
+    source = "xaus";
+  } catch(e) {
+    if (TD_KEY){
+      try {
+        const j = await getJSON(`https://api.twelvedata.com/price?symbol=XAU/USD&apikey=${encodeURIComponent(TD_KEY)}`);
+        p = Number(j.price); if (!isFinite(p)) throw new Error("bad"); source = "12data";
+      } catch(e2) { p = null; }
     }
   }
-}
-
-/* =====================================================================
-   PROGRESS ALONG ROUTE
-   ===================================================================== */
-function computeProgress(){
-  if (!route || !pos) return null;
-  const me = route.proj.xy(pos.lat, pos.lon);
-  const pts = route.pts;
-  let best = {d:Infinity};
-  const prevSeg = progress ? progress.seg : 0;
-  for (let i = 0; i < pts.length - 1; i++){
-    const a = pts[i], b = pts[i+1];
-    const dx = b.x - a.x, dy = b.y - a.y, L2 = dx*dx + dy*dy || 1e-9;
-    let t = ((me.x - a.x)*dx + (me.y - a.y)*dy) / L2; t = Math.max(0, Math.min(1, t));
-    const px = a.x + t*dx, py = a.y + t*dy;
-    let d = Math.hypot(me.x - px, me.y - py);
-    const score = d + (i < prevSeg - 2 ? 15 : 0);   // small penalty for jumping backwards
-    if (score < best.score || best.score === undefined){
-      best = {score, d, seg:i, proj:{x:px, y:py}, along: a.cum + t*Math.sqrt(L2)};
-    }
-  }
-  let stepIdx = route.steps.length - 1;
-  for (let i = 0; i < route.steps.length; i++){
-    if (route.steps[i].kind === "depart") continue;
-    if (route.steps[i].along > best.along + 4){ stepIdx = i; break; }
-  }
-  return {me, along:best.along, cross:best.d, seg:best.seg, proj:best.proj, stepIdx};
-}
-
-/* =====================================================================
-   VOICE
-   ===================================================================== */
-function say(t){
-  if (!voiceOn) return;
-  try{
-    speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(t);
-    u.lang = "en-US"; u.rate = 1.0;
-    speechSynthesis.speak(u);
-  }catch(e){}
-}
-function stepPhrase(s){
-  if (s.kind === "arrive") return "your destination";
-  const w = s.kind === "round" ? "Take the roundabout" : turnWord(s.mod);
-  return w + (s.street ? " onto " + s.street : "");
-}
-
-/* =====================================================================
-   UPDATE LOOP
-   ===================================================================== */
-function update(){
-  if (screen !== "nav" && screen !== "menu") return;
-  if (!route || !pos){ render(); return; }
-  progress = computeProgress();
-  const remaining = Math.max(0, route.total - progress.along);
-  const toDest = haversine(pos, dest);
-
-  // arrival
-  if (toDest < ARRIVE_M || (!route.direct && remaining < ARRIVE_M)){
-    say("You have arrived at " + dest.n);
-    stopDemo();
-    $("arrName").textContent = dest.n;
-    show("arrived");
-    return;
-  }
-
-  // off-route -> reroute
-  if (!route.direct && !demo){
-    const accOk = !pos.acc || pos.acc < 60;
-    if (accOk && progress.cross > OFF_ROUTE_M) offCount++; else offCount = 0;
-    if (offCount >= 3 && Date.now() - lastReroute > 15000) reroute(true);
-  }
-
-  // voice prompts
-  const st = route.steps[progress.stepIdx];
-  const dStep = st.along - progress.along;
-  const key = route.total.toFixed(0) + ":" + progress.stepIdx;
-  if (!route.direct && st.kind !== "arrive"){
-    if (dStep > 60 && !spoken[key+"f"]){ spoken[key+"f"] = 1; say("In " + fmtDist(dStep).replace(" m"," metres") + ", " + stepPhrase(st)); }
-    else if (dStep <= 25 && !spoken[key+"n"]){ spoken[key+"n"] = 1; spoken[key+"f"] = 1; say(stepPhrase(st)); }
+  if (p != null){
+    prevPrice = price; price = p; priceAt = Date.now();
+    if (prevPrice != null && p !== prevPrice) flash(p > prevPrice);
+    // keep the chart's last point live
+    if (points.length) points.push({t:Date.now(), p});
+    checkAlerts(prevPrice, p);
   }
   render();
 }
 
-async function reroute(announce){
-  if (!pos || !dest || routing) return;
-  routing = true; lastReroute = Date.now(); offCount = 0;
-  setStatus("Recalculating…");
-  if (announce) say("Recalculating");
-  const r = await getRoute({lat:pos.lat, lon:pos.lon}, dest);
-  routing = false;
-  if (screen === "nav" || screen === "menu"){
-    route = r; progress = null; spoken = {};
-    setStatus(r.direct ? "Offline: compass mode" : "");
-    update();
+async function loadChart(){
+  try {
+    const j = await getJSON(API + "/intraday?symbol=xau&hours=48");
+    const raw = Array.isArray(j) ? j : (j.points || j.data || []);
+    const arr = raw.map(x => ({t: typeof x.t === "number" ? (x.t < 1e12 ? x.t*1000 : x.t) : Date.parse(x.t), p:Number(x.p)}))
+                 .filter(x => isFinite(x.t) && isFinite(x.p)).sort((a,b) => a.t - b.t);
+    if (arr.length) points = arr;
+  } catch(e) {
+    if (TD_KEY){
+      try {
+        const j = await getJSON(`https://api.twelvedata.com/time_series?symbol=XAU/USD&interval=15min&outputsize=192&apikey=${encodeURIComponent(TD_KEY)}`);
+        points = (j.values || []).map(v => ({t:Date.parse(v.datetime.replace(" ","T")+"Z"), p:Number(v.close)})).reverse();
+      } catch(e2){}
+    }
   }
+  if (price == null && points.length){ price = points[points.length-1].p; priceAt = points[points.length-1].t; }
+  render();
 }
 
-function setStatus(t){ $("status").textContent = t || ""; }
+/* ---------------- alerts ---------------- */
+function checkAlerts(a, b){
+  if (a == null || b == null) return;
+  const left = [];
+  alerts.forEach(al => {
+    const crossed = al.dir === "up" ? (a < al.p && b >= al.p) : (a > al.p && b <= al.p);
+    if (crossed) fireAlert(al, b); else left.push(al);
+  });
+  if (left.length !== alerts.length){ alerts = left; store.set("alerts", alerts); }
+}
+function fireAlert(al, p){
+  $("hitT").textContent = (al.dir === "up" ? "▲ ABOVE " : "▼ BELOW ") + fmt(al.p, 0);
+  $("hitP").textContent = fmt(p);
+  show("hit"); beep();
+  try { speechSynthesis.cancel(); speechSynthesis.speak(Object.assign(new SpeechSynthesisUtterance(
+    "Gold " + (al.dir === "up" ? "above " : "below ") + Math.round(al.p)), {lang:"en-US"})); } catch(e){}
+}
+function beep(){
+  try {
+    const C = new (window.AudioContext || window.webkitAudioContext)();
+    [0, .25].forEach(d => { const o = C.createOscillator(), g = C.createGain();
+      o.frequency.value = 880; g.gain.value = .15; o.connect(g); g.connect(C.destination);
+      o.start(C.currentTime + d); o.stop(C.currentTime + d + .15); });
+  } catch(e){}
+}
 
-/* =====================================================================
-   RENDERING
-   ===================================================================== */
-function turnIconSVG(step, guideAngle){
-  const C = "var(--yellow)";
-  if (!step) return "";
-  if (step.kind === "arrive" && guideAngle == null){
-    return `<circle r="40" fill="none" stroke="var(--green)" stroke-width="9"/><circle r="14" fill="var(--green)"/>`;
-  }
-  if (step.kind === "round" && guideAngle == null){
-    return `<circle r="30" fill="none" stroke="${C}" stroke-width="9"/>
-            <path d="M0,-30 L0,-58" stroke="${C}" stroke-width="11" stroke-linecap="round"/>
-            <path d="M-14,-44 L0,-58 L14,-44" fill="none" stroke="${C}" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>`;
-  }
-  const a = guideAngle != null ? guideAngle : step.mod;
-  if (guideAngle == null && Math.abs(a) >= 15 && Math.abs(a) < 170){
-    // bent arrow: stem up, then turn by angle
-    const r = rad(a), ex = Math.sin(r)*42, ey = 6 - Math.cos(r)*42;
-    const hx = Math.sin(r), hy = -Math.cos(r), nx = Math.cos(r), ny = Math.sin(r);
-    const tip = `${ex+hx*8},${ey+hy*8}`;
-    return `<path d="M0,56 L0,6 L${ex},${ey}" fill="none" stroke="${C}" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
-            <path d="M${ex-hx*14+nx*18},${ey-hy*14+ny*18} L${tip} L${ex-hx*14-nx*18},${ey-hy*14-ny*18}" fill="none" stroke="${C}" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>`;
-  }
-  // straight arrow rotated by angle (also used for compass guidance)
-  const col = guideAngle != null ? "var(--cyan)" : C;
-  return `<g transform="rotate(${a})">
-            <path d="M0,50 L0,-40" stroke="${col}" stroke-width="13" stroke-linecap="round"/>
-            <path d="M-26,-16 L0,-48 L26,-16" fill="none" stroke="${col}" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
-          </g>`;
+/* ---------------- render ---------------- */
+let flashT = 0;
+function flash(up){
+  const el = $("price"); el.classList.remove("flashUp","flashDown"); el.classList.add(up ? "flashUp" : "flashDown");
+  clearTimeout(flashT); flashT = setTimeout(() => el.classList.remove("flashUp","flashDown"), 1200);
+}
+
+function windowPoints(){
+  const from = Date.now() - RANGES[rangeIdx].h * 3600e3;
+  const w = points.filter(x => x.t >= from);
+  return w.length >= 2 ? w : points.slice(-Math.max(2, Math.min(points.length, 12)));
 }
 
 function render(){
-  $("clock").textContent = hhmm(new Date());
-  if (screen === "home"){ renderHome(); return; }
-  if (!route || !progress || !pos){
-    $("stepDist").innerHTML = "–";
-    $("stepText").textContent = pos ? "Getting route…" : "Waiting for GPS…";
-    $("turnIcon").innerHTML = "";
-    drawMap(); return;
-  }
-  const st = route.steps[progress.stepIdx];
-  const remaining = Math.max(0, route.total - progress.along);
-  if (route.direct){
-    const toDest = haversine(pos, dest);
-    const b = bearing(pos, dest);
-    const ga = heading != null ? angDiff(b, heading) : b;
-    const d = splitDist(toDest);
-    $("stepDist").innerHTML = `${d.v}<small>${d.u}</small>`;
-    $("stepText").textContent = (heading != null ? "Straight line to " : "Head " + compassWord(b) + " to ") + dest.n;
-    $("turnIcon").innerHTML = turnIconSVG(st, ga);
-    $("remain").textContent = fmtDist(toDest);
-    $("eta").textContent = hhmm(new Date(Date.now() + toDest*1.3/WALK_MPS*1000));
-  } else {
-    const dStep = Math.max(0, st.along - progress.along);
-    const d = splitDist(dStep);
-    $("stepDist").innerHTML = `${d.v}<small>${d.u}</small>`;
-    $("stepText").textContent = st.kind === "arrive" ? dest.n : stepPhrase(st);
-    $("turnIcon").innerHTML = turnIconSVG(st, null);
-    $("remain").textContent = fmtDist(remaining);
-    $("eta").textContent = hhmm(new Date(Date.now() + remaining/WALK_MPS*1000));
-  }
-  drawMap();
+  $("clock").textContent = new Date().toLocaleTimeString("pl-PL",{hour:"2-digit",minute:"2-digit"});
+  $("price").textContent = price == null ? "––––" : fmt(price);
+  const age = priceAt ? Math.round((Date.now() - priceAt)/1000) : null;
+  const ageEl = $("age");
+  if (age == null){ ageEl.textContent = "loading…"; ageEl.className = ""; }
+  else { ageEl.textContent = (age < 60 ? age + "s ago" : Math.round(age/60) + " min ago") + (source === "12data" ? " · 12D" : "");
+         ageEl.className = age > 180 ? "stale" : ""; }
+
+  const w = windowPoints();
+  $("range").textContent = RANGES[rangeIdx].l;
+  if (w.length >= 2 && price != null){
+    const base = w[0].p, d = price - base, pct = d / base * 100;
+    const c = $("chg"); c.textContent = `${d >= 0 ? "▲ +" : "▼ "}${fmt(d)}  (${d >= 0 ? "+" : ""}${pct.toFixed(2)}%)`;
+    c.className = d >= 0 ? "up" : "down";
+    const ps = w.map(x => x.p).concat([price]);
+    $("lo").textContent = fmt(Math.min(...ps)); $("hi").textContent = fmt(Math.max(...ps));
+  } else { $("chg").textContent = ""; }
+  $("alertBadge").textContent = alerts.length ? "🔔 " + alerts.map(a => (a.dir === "up" ? "▲" : "▼") + fmt(a.p,0)).join("  ") : "";
+  drawChart(w);
 }
 
-function compassWord(b){ return ["north","north-east","east","south-east","south","south-west","west","north-west"][Math.round(b/45)%8]; }
-
-function drawMap(){
-  const c = $("map"), g = c.getContext("2d"), W = c.width, H = c.height;
-  g.clearRect(0, 0, W, H); g.fillStyle = "#000"; g.fillRect(0, 0, W, H);
-  if (!route || !progress) return;
-  const useHead = headingUp && heading != null;
-  const mpp = ZOOMS[zoomIdx] / (H * (useHead ? 0.78 : 0.5));
-  const cx = W/2, cy = useHead ? H * 0.80 : H * 0.5;
-  const th = useHead ? rad(heading) : 0;
-  const cos = Math.cos(th), sin = Math.sin(th);
-  const me = progress.me;
-  const S = p => { const dx = p.x - me.x, dy = p.y - me.y;
-    const rx = dx*cos - dy*sin, ry = dx*sin + dy*cos; return [cx + rx/mpp, cy - ry/mpp]; };
-
-  const pts = route.pts;
-  g.lineCap = "round"; g.lineJoin = "round";
-  // travelled part
-  g.strokeStyle = "#3a4450"; g.lineWidth = 7; g.beginPath();
-  for (let i = 0; i <= progress.seg; i++){ const [x,y] = S(pts[i]); i ? g.lineTo(x,y) : g.moveTo(x,y); }
-  { const [x,y] = S(progress.proj); g.lineTo(x,y); } g.stroke();
-  // remaining part
-  g.strokeStyle = "#45d9ff"; g.lineWidth = 10; g.beginPath();
-  { const [x,y] = S(progress.proj); g.moveTo(x,y); }
-  for (let i = progress.seg + 1; i < pts.length; i++){ const [x,y] = S(pts[i]); g.lineTo(x,y); }
-  if (route.direct) g.setLineDash([14, 16]);
-  g.stroke(); g.setLineDash([]);
-
-  // next manoeuvre
-  const st = route.steps[progress.stepIdx];
-  if (st && st.kind !== "arrive" && !route.direct){
-    const [x,y] = S(st); g.strokeStyle = "#ffd23f"; g.lineWidth = 5;
-    g.beginPath(); g.arc(x, y, 13, 0, Math.PI*2); g.stroke();
-  }
-  // destination
-  { const l = pts[pts.length-1], [x,y] = S(l);
-    g.strokeStyle = "#5cff7a"; g.lineWidth = 6; g.beginPath(); g.arc(x, y, 16, 0, Math.PI*2); g.stroke();
-    g.fillStyle = "#5cff7a"; g.beginPath(); g.arc(x, y, 6, 0, Math.PI*2); g.fill(); }
-
-  // me
-  g.save(); g.translate(cx, cy);
-  if (!useHead && heading != null) g.rotate(rad(heading));
-  g.fillStyle = "#ffffff";
-  if (heading != null){ g.beginPath(); g.moveTo(0,-22); g.lineTo(16,16); g.lineTo(0,7); g.lineTo(-16,16); g.closePath(); g.fill(); }
-  else { g.beginPath(); g.arc(0,0,12,0,Math.PI*2); g.fill(); }
-  g.restore();
-
-  // north marker
-  { const r = 34, a = useHead ? -th : 0, x = W - 46 + Math.sin(a)*0, y = 40;
-    g.save(); g.translate(W - 44, 40); g.rotate(a);
-    g.strokeStyle = "#7a8a99"; g.lineWidth = 3; g.beginPath(); g.arc(0,0,22,0,Math.PI*2); g.stroke();
-    g.fillStyle = "#ff6b6b"; g.beginPath(); g.moveTo(0,-19); g.lineTo(7,-4); g.lineTo(-7,-4); g.closePath(); g.fill();
-    g.restore();
-    g.fillStyle = "#7a8a99"; g.font = "bold 18px system-ui,sans-serif"; g.textAlign = "center";
-    g.fillText("N", W - 44, 84); }
-  // scale label
-  g.fillStyle = "#7a8a99"; g.font = "600 18px system-ui,sans-serif"; g.textAlign = "left";
-  g.fillText(useHead ? "heading-up" : "north-up", 24, 30);
+function drawChart(w){
+  const c = $("chart"), g = c.getContext("2d"), W = c.width, H = c.height;
+  g.fillStyle = "#000"; g.fillRect(0,0,W,H);
+  if (w.length < 2) return;
+  const ps = w.map(x => x.p); if (price != null) ps.push(price);
+  alerts.forEach(a => ps.push(a.p));
+  let lo = Math.min(...ps), hi = Math.max(...ps); const pad = (hi - lo) * 0.12 || 1; lo -= pad; hi += pad;
+  const t0 = w[0].t, t1 = Math.max(w[w.length-1].t, Date.now() - 1);
+  const X = t => 10 + (t - t0) / (t1 - t0 || 1) * (W - 20), Y = p => 34 + (1 - (p - lo)/(hi - lo)) * (H - 44);
+  // open-price reference line
+  g.strokeStyle = "#2c3440"; g.lineWidth = 2; g.setLineDash([6,8]);
+  g.beginPath(); g.moveTo(10, Y(w[0].p)); g.lineTo(W-10, Y(w[0].p)); g.stroke(); g.setLineDash([]);
+  // alerts
+  alerts.forEach(a => { g.strokeStyle = "#45d9ff"; g.lineWidth = 2; g.setLineDash([3,6]);
+    g.beginPath(); g.moveTo(10, Y(a.p)); g.lineTo(W-10, Y(a.p)); g.stroke(); g.setLineDash([]); });
+  // line
+  const up = (price ?? w[w.length-1].p) >= w[0].p;
+  g.strokeStyle = up ? "#4dff88" : "#ff5c5c"; g.lineWidth = 5; g.lineJoin = "round"; g.lineCap = "round";
+  g.beginPath(); w.forEach((x,i) => i ? g.lineTo(X(x.t), Y(x.p)) : g.moveTo(X(x.t), Y(x.p))); g.stroke();
+  // live dot
+  const lp = price ?? w[w.length-1].p; g.fillStyle = "#ffffff";
+  g.beginPath(); g.arc(X(t1), Y(lp), 8, 0, Math.PI*2); g.fill();
 }
 
-/* ---------- HOME ---------- */
-function buildItems(){
-  const list = PLACES.map((p, i) => ({...p, id:"p"+i}));
-  const q = new URLSearchParams(location.search).get("to");
-  if (q){
-    const [la, lo] = q.split(",").map(Number);
-    if (isFinite(la) && isFinite(lo)) list.unshift({n: new URLSearchParams(location.search).get("name") || "Custom place",
-                                                    s:"from link", lat:la, lon:lo, id:"custom"});
-  }
-  if (pos) list.forEach(p => p.dist = haversine(pos, p));
-  if (pos) list.sort((a, b) => a.dist - b.dist);
-  const recent = store.get("recent", null);
-  if (recent){ const k = list.findIndex(p => p.n === recent); if (k > 0) list.unshift(list.splice(k,1)[0]); }
-  list.push({n:"Demo walk", s:"Rynek → Wawel, no GPS needed", id:DEMO_ID, lat:50.0541, lon:19.9356});
-  return list;
-}
-function renderHome(){
-  const focusedId = items[listIdx] && items[listIdx].id;
-  items = buildItems();
-  if (focusedId){ const k = items.findIndex(i => i.id === focusedId); if (k >= 0) listIdx = k; }
-  listIdx = Math.max(0, Math.min(listIdx, items.length - 1));
-  $("list").innerHTML = items.map((p, i) => `
-    <div class="item${i === listIdx ? " focus" : ""}">
-      <div><div class="t">${p.n}</div><div class="s">${p.s}</div></div>
-      <div class="d">${p.id === DEMO_ID ? "▶" : (p.dist != null ? fmtDist(p.dist) : "")}</div>
-    </div>`).join("");
-  const rowH = 74, visible = 6;
-  const top = Math.max(0, Math.min(listIdx - 2, items.length - visible));
-  $("list").style.transform = `translateY(${-top*rowH}px)`;
-  const gps = $("gps");
-  if (pos){ gps.textContent = "GPS ±" + Math.round(pos.acc || 0) + " m"; gps.className = "ok"; }
-  else { gps.textContent = "GPS…"; gps.className = ""; }
-}
-
-/* ---------- MENU ---------- */
-function menuList(){
+/* ---------------- alert screen ---------------- */
+function alertOpts(){
   return [
-    {t:"Back to route", f:() => show("nav")},
-    {t:"Recalculate", f:() => { show("nav"); if (!demo) reroute(false); }},
-    {t:"Voice: " + (voiceOn ? "On" : "Off"), f:() => { voiceOn = !voiceOn; store.set("voice", voiceOn); if (!voiceOn) try{speechSynthesis.cancel();}catch(e){} renderMenu(); }},
-    {t:"Map: " + (headingUp ? "Heading-up" : "North-up"), f:() => { headingUp = !headingUp; store.set("headingUp", headingUp); renderMenu(); }},
-    {t:"End navigation", f:endNav},
+    {t:"Set alert at this price", f:() => { if (price == null) return;
+        alerts.push({p:aDraft, dir: aDraft >= price ? "up" : "down"}); store.set("alerts", alerts); show("main"); }},
+    {t:"Step: $" + aStep, f:() => { aStep = aStep === 1 ? 5 : aStep === 5 ? 10 : aStep === 10 ? 50 : 1; renderAlerts(); }},
+    {t:"Clear all alerts (" + alerts.length + ")", f:() => { alerts = []; store.set("alerts", alerts); renderAlerts(); }},
+    {t:"Back", f:() => show("main")},
   ];
 }
-function renderMenu(){
-  const m = menuList();
-  menuIdx = Math.max(0, Math.min(menuIdx, m.length - 1));
-  $("menuItems").innerHTML = m.map((x, i) => `<div class="mi${i === menuIdx ? " focus" : ""}">${x.t}</div>`).join("");
+function renderAlerts(){
+  $("aPrice").textContent = fmt(aDraft, aStep < 5 ? 0 : 0);
+  $("aNow").textContent = price == null ? "" : `now ${fmt(price)} · ${aDraft >= price ? "▲ alert when price rises to it" : "▼ alert when price falls to it"}`;
+  const o = alertOpts(); aIdx = Math.max(0, Math.min(aIdx, o.length-1));
+  $("aOpts").innerHTML = o.map((x,i) => `<div class="opt${i===aIdx?" focus":""}">${x.t}</div>`).join("");
 }
 
-/* ---------- screens ---------- */
 function show(s){
   screen = s;
   document.querySelectorAll(".screen").forEach(e => e.classList.remove("active"));
-  $(s === "menu" ? "nav" : s).classList.add("active");
-  if (s === "menu"){ $("menu").classList.add("active"); renderMenu(); }
-  if (s === "home") renderHome();
-  if (s === "nav") render();
+  $(s).classList.add("active");
+  if (s === "alerts"){ if (aDraft == null || price != null && Math.abs(aDraft - price) > 500) aDraft = Math.round((price || 0)/aStep)*aStep; aIdx = 0; renderAlerts(); }
+  if (s === "main") render();
 }
 
-async function startNav(p){
-  if (p.id === DEMO_ID){ startDemo(); return; }
-  dest = p; store.set("recent", p.n);
-  route = null; progress = null; spoken = {}; offCount = 0;
-  show("nav");
-  if (!pos){ setStatus("Waiting for GPS…"); return; }  // onPosition will start routing
-  await reroute(false);
-  say("Starting route to " + p.n);
-}
-
-function endNav(){
-  stopDemo();
-  dest = null; route = null; progress = null; setStatus("");
-  try{ speechSynthesis.cancel(); }catch(e){}
-  show("home");
-}
-
-/* =====================================================================
-   DEMO (simulated walk Rynek → Wawel, works offline / on desktop)
-   ===================================================================== */
-const DEMO_PATH = [
-  [50.06065,19.93712],[50.05985,19.93745],[50.05900,19.93775],[50.05830,19.93790],[50.05750,19.93815],
-  [50.05660,19.93840],[50.05560,19.93850],[50.05505,19.93800],[50.05465,19.93700],[50.05440,19.93630],[50.05410,19.93560]
-];
-function startDemo(){
-  stopDemo(); demo = true;
-  dest = {n:"Zamek Wawel", lat:50.05410, lon:19.93560};
-  const coords = DEMO_PATH.map(c => ({lat:c[0], lon:c[1]}));
-  route = buildRoute({coords, steps:[
-    {kind:"depart", mod:0,  street:"Grodzka",  lat:coords[0].lat, lon:coords[0].lon},
-    {kind:"turn",   mod:-45,street:"Podzamcze",lat:coords[6].lat, lon:coords[6].lon},
-    {kind:"turn",   mod:-30,street:"Wawel ramp",lat:coords[8].lat,lon:coords[8].lon},
-    {kind:"arrive", mod:0,  street:"",         lat:coords[10].lat,lon:coords[10].lon}]});
-  progress = null; spoken = {};
-  let s = 0;
-  const simStep = () => {
-    s += 12;                                    // 12 m per tick (fast-forward walk)
-    const pts = route.pts; let i = 0;
-    while (i < pts.length - 2 && pts[i+1].cum < s) i++;
-    const a = pts[i], b = pts[i+1], t = Math.min(1, (s - a.cum) / Math.max(1e-6, b.cum - a.cum));
-    const p = {lat: a.lat + (b.lat - a.lat)*t, lon: a.lon + (b.lon - a.lon)*t, acc: 5, t: Date.now()};
-    heading = bearing(a, b); compassAt = Date.now();
-    pos = p; update();
-  };
-  show("nav"); setStatus("DEMO");
-  simStep(); demoTimer = setInterval(simStep, 600);
-}
-function stopDemo(){
-  if (demoTimer){ clearInterval(demoTimer); demoTimer = null; }
-  if (demo){ demo = false; pos = null; heading = null; setStatus(""); startGPS(); }
-}
-
-/* =====================================================================
-   SENSORS
-   ===================================================================== */
-function onPosition(p){
-  if (demo) return;
-  const np = {lat:p.coords.latitude, lon:p.coords.longitude, acc:p.coords.accuracy, t:Date.now()};
-  // course from GPS when walking (fallback when there is no compass)
-  if (p.coords.heading != null && !isNaN(p.coords.heading) && (p.coords.speed || 0) > 0.6) gpsCourse = p.coords.heading;
-  else if (lastPos && haversine(lastPos, np) > 8) gpsCourse = bearing(lastPos, np);
-  if (!lastPos || haversine(lastPos, np) > 8) lastPos = np;
-  if (Date.now() - compassAt > 4000 && gpsCourse != null) heading = gpsCourse;
-  const first = !pos; pos = np;
-  if (screen === "home") renderHome();
-  else if (dest && !route && !routing){ reroute(false).then(() => say("Starting route to " + dest.n)); }
-  else update();
-}
-function onPosError(e){
-  if (screen === "home"){ $("gps").textContent = e.code === 1 ? "GPS blocked" : "GPS…"; }
-  else if (!pos) setStatus(e.code === 1 ? "Allow location in Meta AI app" : "Waiting for GPS…");
-}
-function startGPS(){
-  if (!("geolocation" in navigator)){ $("gps").textContent = "No GPS"; return; }
-  try{ if (watchId != null) navigator.geolocation.clearWatch(watchId); }catch(e){}
-  watchId = navigator.geolocation.watchPosition(onPosition, onPosError,
-    {enableHighAccuracy:true, maximumAge:1000, timeout:20000});
-}
-
-let lastDraw = 0;
-function onCompass(h){
-  if (demo || h == null || isNaN(h)) return;
-  compassAt = Date.now();
-  heading = heading == null ? h : (heading + angDiff(h, heading) * 0.25 + 360) % 360;  // smoothing
-  const now = performance.now();
-  if (now - lastDraw > 100 && (screen === "nav")){ lastDraw = now; render(); }
-}
-window.addEventListener("deviceorientationabsolute", e => { if (e.alpha != null) onCompass((360 - e.alpha) % 360); });
-window.addEventListener("deviceorientation", e => {
-  if (e.webkitCompassHeading != null) onCompass(e.webkitCompassHeading);
-  else if (e.absolute && e.alpha != null) onCompass((360 - e.alpha) % 360);
-});
-
-/* =====================================================================
-   INPUT (Neural Band / touchpad arrive as arrow keys + Enter)
-   ===================================================================== */
+/* ---------------- input: arrows + Enter (Neural Band) ---------------- */
 document.addEventListener("keydown", e => {
   const k = e.key;
   if (["ArrowUp","ArrowDown","ArrowLeft","ArrowRight","Enter"," "].includes(k)) e.preventDefault();
-  if (screen === "home"){
-    if (k === "ArrowDown" || k === "ArrowRight") { listIdx = Math.min(items.length-1, listIdx+1); renderHome(); }
-    else if (k === "ArrowUp" || k === "ArrowLeft") { listIdx = Math.max(0, listIdx-1); renderHome(); }
-    else if (k === "Enter" || k === " ") startNav(items[listIdx]);
-  } else if (screen === "nav"){
-    if (k === "ArrowUp") { zoomIdx = Math.max(0, zoomIdx-1); render(); }
-    else if (k === "ArrowDown") { zoomIdx = Math.min(ZOOMS.length-1, zoomIdx+1); render(); }
-    else if (k === "Enter" || k === " " || k === "Escape" || k === "Backspace") { menuIdx = 0; show("menu"); }
-  } else if (screen === "menu"){
-    const m = menuList();
-    if (k === "ArrowDown") { menuIdx = Math.min(m.length-1, menuIdx+1); renderMenu(); }
-    else if (k === "ArrowUp") { menuIdx = Math.max(0, menuIdx-1); renderMenu(); }
-    else if (k === "Enter" || k === " ") m[menuIdx].f();
-    else if (k === "Escape" || k === "Backspace" || k === "ArrowLeft") show("nav");
-  } else if (screen === "arrived"){
-    if (k === "Enter" || k === " " || k === "Escape") endNav();
+  if (screen === "main"){
+    if (k === "ArrowLeft"){ rangeIdx = Math.max(0, rangeIdx-1); store.set("range", rangeIdx); render(); }
+    else if (k === "ArrowRight"){ rangeIdx = Math.min(RANGES.length-1, rangeIdx+1); store.set("range", rangeIdx); render(); }
+    else if (k === "Enter" || k === " " || k === "ArrowUp" || k === "ArrowDown") show("alerts");
+  } else if (screen === "alerts"){
+    if (k === "ArrowUp"){ aDraft = Math.round(aDraft/aStep)*aStep + aStep; renderAlerts(); }
+    else if (k === "ArrowDown"){ aDraft = Math.round(aDraft/aStep)*aStep - aStep; renderAlerts(); }
+    else if (k === "ArrowRight"){ aIdx = Math.min(alertOpts().length-1, aIdx+1); renderAlerts(); }
+    else if (k === "ArrowLeft"){ aIdx = Math.max(0, aIdx-1); renderAlerts(); }
+    else if (k === "Enter" || k === " ") alertOpts()[aIdx].f();
+    else if (k === "Escape" || k === "Backspace") show("main");
+  } else if (screen === "hit"){
+    if (k === "Enter" || k === " " || k === "Escape") show("main");
   }
 });
 
-document.addEventListener("visibilitychange", () => { if (!document.hidden && !demo) startGPS(); });
-setInterval(() => { if (screen === "nav") render(); else if (screen === "home") $("gps") && 0; }, 1000);
-
-startGPS();
-renderHome();
+document.addEventListener("visibilitychange", () => { if (!document.hidden){ loadSpot(); loadChart(); } });
+setInterval(loadSpot, SPOT_EVERY);
+setInterval(loadChart, CHART_EVERY);
+setInterval(() => { if (screen === "main") render(); }, 1000);
+loadChart().then(loadSpot);
 </script>
 </body>
 </html>
